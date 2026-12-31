@@ -27,9 +27,22 @@
   </header>
   <main id="main">
     <section class="intro">
-      <p class="eyebrow">APP &amp; DATA WORKSPACE</p>
+      <p class="eyebrow">HOSA MEDICAL INNOVATION · SCHOOL PROTOTYPE</p>
       <h1>Classroom test console</h1>
-      <p>Run a simulated draw, record observed squeezes, and review anonymous group results.</p>
+      <p>Run a simulated 60-second draw, record observed squeezes, and review anonymous group results.</p>
+    </section>
+    <section class="brief" aria-labelledby="brief-title">
+      <div class="brief-head">
+        <div><p class="eyebrow">PROJECT BRIEF</p><h2 id="brief-title">A reminder pad for practice blood draws</h2></div>
+        <span class="brief-tag">Not a medical device</span>
+      </div>
+      <div class="brief-grid">
+        <div><h3>Problem</h3><p>A tight or pumping fist can raise the potassium level in a blood sample. Guidelines advise keeping the hand open.</p></div>
+        <div><h3>Idea</h3><p>A soft palm pad senses pressure and reminds the student to relax. The app times a practice draw and records each observed squeeze.</p></div>
+        <div><h3>Works today</h3><p>Manual tap counting, optional Bluetooth pad input after flashing the included BLE firmware, a 60-second timer, Group A/B summaries, one comfort score, offline use, summary export/import, and a care-team note.</p></div>
+        <div><h3>Limits</h3><p>School simulation only. It does not measure potassium, prevent false results, or decide if a test should be repeated. Clinical benefit and novelty are not proven.</p></div>
+      </div>
+      <p class="sources"><b>Sources:</b> <a href="https://doi.org/10.1515/cclm-2018-0602" target="_blank" rel="noopener">EFLM-COLABIOCLI venous sampling guideline</a> · <a href="https://www.bcrenal.ca/health-info/managing-my-care/important-info-when-getting-a-blood-test" target="_blank" rel="noopener">BC Renal patient guide</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/27444804/" target="_blank" rel="noopener">PubMed study on repeated fist clenching</a></p>
     </section>
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
     <div class="workspace">
@@ -42,6 +55,18 @@
             <label class="choice"><input type="radio" name="group" value="B"><span><b>Group B</b><small>Pad + app</small></span></label>
           </div>
         </fieldset>
+        <div class="pad-box" role="group" aria-labelledby="pad-title">
+          <div class="pad-head">
+            <div><p class="eyebrow">OPTIONAL · GROUP B</p><h3 id="pad-title">Pad input</h3></div>
+            <span id="pad-badge" class="pad-badge">Not connected</span>
+          </div>
+          <p id="pad-status" class="help" role="status" aria-live="polite">Checking pad support...</p>
+          <div class="actions">
+            <button id="pad-connect" class="secondary" type="button">Connect pad</button>
+            <button id="pad-disconnect" class="secondary" type="button" hidden>Disconnect pad</button>
+          </div>
+          <p id="pad-help" class="help">Turn on the pad and keep it near this phone. Works with the FistFree BLE firmware. Manual taps still work.</p>
+        </div>
         <div class="timer-panel">
           <div class="timer-top"><span id="phase" class="phase">Ready</span><span>60 s target</span></div>
           <div id="timer" class="timer" role="timer" aria-label="Elapsed time">00:00</div>
@@ -97,9 +122,15 @@
             <label class="file-label">Import summary<input id="import" type="file" accept=".json,application/json"></label>
           </div>
         </div>
+        <div id="note-panel" class="transfer" hidden>
+          <h3>Care-team note</h3>
+          <p class="help">A short record of the last saved simulated draw on this phone. It is not a diagnosis or advice.</p>
+          <p id="note-text" class="note-text"></p>
+          <div class="actions"><button id="copy-note" class="secondary" type="button">Copy note</button></div>
+        </div>
       </section>
     </div>
-    <aside class="boundary"><strong>School simulation only.</strong> No needles, names, patient details, or clinical data. This is not a medical device and does not diagnose, guide treatment, or establish improved results.</aside>
+    <aside class="boundary"><strong>School simulation only.</strong> No needles, names, patient details, or clinical data. This is not a medical device. It does not measure potassium, diagnose, guide treatment, decide if a test should be repeated, or establish improved results.</aside>
   </main>
   <footer>FistFree · HOSA Medical Innovation · Classroom prototype</footer>
 </body>
