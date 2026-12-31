@@ -1,6 +1,6 @@
 // Increment the version when the app shell changes.
 const CACHE_PREFIX = 'fistfree-classroom-' + encodeURIComponent(self.registration.scope) + '-';
-const CACHE = CACHE_PREFIX + 'v4';
+const CACHE = CACHE_PREFIX + 'v5';
 const SHELL = [
   './', './index.html', './styles.css', './app.mjs', './model.mjs', './pad.mjs',
   './fonts/bricolage-grotesque-latin.woff2',

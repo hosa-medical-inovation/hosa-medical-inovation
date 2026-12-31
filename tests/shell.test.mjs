@@ -8,8 +8,8 @@ test('all app shell assets exist for offline installation', async () => {
   const sw = await readFile(new URL('sw.js', app), 'utf8');
   const match = sw.match(/const SHELL = \[([\s\S]*?)\];/);
   assert.ok(match);
-  const paths = [...match[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1] || 'index.html');
-  for (const path of ['index.html', 'styles.css', 'app.mjs', 'model.mjs', 'pad.mjs', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']) {
+  const paths = [...match[1].matchAll(/'\\.\/([^']*)'/g)].map(m => m[1] || 'index.html');
+  for (const path of ['index.html', 'styles.css', 'app.mjs', 'model.mjs', 'pad.mjs', 'fonts/bricolage-grotesque-latin.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']) {
     assert.ok(paths.includes(path), path + ' must be cached');
     await access(new URL(path, app));
   }
