@@ -1,4 +1,5 @@
 export const SESSION_MS = 60_000;
+export const LOG_DEDUPE_MS = 800;
 export const GROUPS = ['A', 'B'];
 const MAX_EVENTS = 500;
 const MAX_TESTS = 100_000;
@@ -31,6 +32,25 @@ export function finishSession(session, elapsedMs, comfort = null) {
 
 function validComfort(value) {
   return value === null || (Number.isInteger(value) && value >= 1 && value <= 5);
+}
+
+export function isCrossSourceDuplicate(last, source, elapsedMs) {
+  return Boolean(last && last.source !== source && Math.abs(elapsedMs - last.elapsedMs) < LOG_DEDUPE_MS);
+}
+
+export function careTeamNote(record) {
+  if (!validRecord(record)) throw new Error('No valid saved session to describe.');
+  const seconds = Math.round(record.durationMs / 1000);
+  const group = record.group === 'B' ? 'B (pad + app)' : 'A (talk only)';
+  const comfort = record.comfort === null ? 'Not rated' : record.comfort + ' of 5';
+  return [
+    'FistFree classroom simulation record',
+    'Group: ' + group,
+    'Practice time: ' + seconds + ' seconds',
+    'Observed squeezes: ' + record.squeezes.length,
+    'Comfort score: ' + comfort,
+    'This is a school simulation, not a blood test or medical device. It does not measure potassium or decide if a test should be repeated. A care team can review this record.'
+  ].join('\n');
 }
 
 export function emptyGroups() {
