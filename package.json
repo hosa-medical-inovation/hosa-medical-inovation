@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check app/model.mjs && node --check app/app.mjs && node --check app/sw.js && npm test",
+    "check": "node --check app/model.mjs && node --check app/pad.mjs && node --check app/app.mjs && node --check app/sw.js && npm test",
     "start": "node serve.mjs"
   }
 }

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SESSION_MS, newSession, logSqueeze, finishSession, summarize, emptyGroups,
-  mergeGroups, comfortAverage, validSnapshot, cleanSnapshot, readStore
+  mergeGroups, comfortAverage, validSnapshot, cleanSnapshot, readStore, careTeamNote,
+  isCrossSourceDuplicate
 } from '../app/model.mjs';
 
 const id = '12345678-1234-4234-8234-123456789abc';
@@ -25,6 +26,31 @@ test('finish keeps anonymous events and optional comfort, with a capped duration
   assert.equal(finishSession(s, 500).comfort, null);
   assert.throws(() => finishSession(s, 399, 3));
   for (const score of [0, 6, 1.5, '3']) assert.throws(() => finishSession(s, 500, score));
+});
+
+test('quick pad and manual events for the same squeeze are marked as one', () => {
+  const last = { source: 'pad', elapsedMs: 1000 };
+  assert.equal(isCrossSourceDuplicate(last, 'manual', 1500), true);
+  assert.equal(isCrossSourceDuplicate(last, 'manual', 1799), true);
+  assert.equal(isCrossSourceDuplicate(last, 'manual', 1800), false);
+  assert.equal(isCrossSourceDuplicate(last, 'pad', 1100), false);
+  assert.equal(isCrossSourceDuplicate(null, 'manual', 1000), false);
+});
+
+test('care-team note reports only simulation observations and avoids treatment advice', () => {
+  const record = finishSession(logSqueeze(newSession('B'), 400), 42_600, 4);
+  const note = careTeamNote(record);
+  assert.match(note, /FistFree classroom simulation record/);
+  assert.match(note, /Group: B \(pad \+ app\)/);
+  assert.match(note, /Practice time: 43 seconds/);
+  assert.match(note, /Observed squeezes: 1/);
+  assert.match(note, /Comfort score: 4 of 5/);
+  assert.match(note, /not a blood test or medical device/);
+  assert.match(note, /does not measure potassium/);
+  assert.match(note, /A care team can review this record/);
+  assert.doesNotMatch(note, /Better blood test|Ask your care team|potassium test should be repeated|repeat the test/i);
+  assert.match(careTeamNote(finishSession(newSession('A'), 1000)), /Comfort score: Not rated/);
+  assert.throws(() => careTeamNote({ group: 'B' }));
 });
 
 test('summaries count tests, events and ratings separately by group', () => {
