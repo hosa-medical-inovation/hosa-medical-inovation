@@ -35,7 +35,7 @@ Use Node.js 20 or newer. No packages need to be installed.
 npm start
 ```
 
-Open the local address printed in the terminal. The app lives in `app/` and uses plain HTML, CSS, and JavaScript. The local server is for a computer. For phones, serve the contents of `app/` from an HTTPS static host. GitHub Pages does this automatically. The app bundles an open-license heading font (Bricolage Grotesque, SIL Open Font License, file in `app/fonts/`) and caches it for offline use. Body text uses the device's system font.
+Open the local address printed in the terminal. The app lives in `app/` and uses plain HTML, CSS, and JavaScript. The local server is for a computer. For phones, serve the contents of `app/` from an HTTPS static host. GitHub Pages does this automatically. The app bundles an open-license heading font (Bricolage Grotesque, SIL Open Font License, file in `app/fonts/`) and caches it for offline use. It is a small 51-glyph subset for the current display text, so new heading characters may fall back to the system font. Body text uses the device's system font.
 
 ```sh
 npm run check
@@ -71,7 +71,7 @@ Sound and buzz are optional phone feedback on a manually logged event. Browser a
 
 ## Four-phone offline check
 
-1. The GitHub Pages workflow publishes the contents of `app/` together on HTTPS. Keep the page, scripts, manifest, icons, and service worker in the same folder. A plain HTTP LAN address or opening the HTML file directly will not enable offline installation.
+1. The GitHub Pages workflow publishes the contents of `app/` together on HTTPS. Keep the page, scripts, manifest, icons, fonts, and service worker in the same folder. A plain HTTP LAN address or opening the HTML file directly will not enable offline installation.
 2. On each of the four phones, open the HTTPS URL while online. Wait for **Offline ready**. Add it to the home screen if desired, then open the installed icon while still online and wait for **Offline ready** there too.
 3. On each phone, enable airplane mode and turn Wi-Fi off. Reopen the same page or home-screen icon. Confirm the status says **Offline mode** and run one simulated draw in each group. Log and undo a squeeze, end the draw, save a rating, and check both charts.
 4. Close and reopen the app on each phone. Confirm saved counts remain. Try the sound and buzz toggles where supported. Record any browser limitations and keep a paper backup.
