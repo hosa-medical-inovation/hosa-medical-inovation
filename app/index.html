@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d37">
+  <title>FistFree | Classroom test</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" rx="14" fill="#71e0c5"/>
+          <path d="M14 29V18a2 2 0 0 1 4 0v6-11a2 2 0 0 1 4 0v11-13a2 2 0 0 1 4 0v13-10a2 2 0 0 1 4 0v12l3-4a2.3 2.3 0 0 1 4 2l-5 11c-2 4-5 6-10 6-5 0-8-4-10-8Z" fill="#102d37"/>
+        </svg>
+        <div><strong>FistFree</strong><span>HOSA · Classroom prototype</span></div>
+      </div>
+      <div id="connection" class="connection" role="status">Checking offline support</div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="intro">
+      <p class="eyebrow">APP &amp; DATA WORKSPACE</p>
+      <h1>Classroom test console</h1>
+      <p>Run a simulated draw, record observed squeezes, and review anonymous group results.</p>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <div class="workspace">
+      <section class="card session-card" aria-labelledby="session-title">
+        <div class="card-heading"><span class="step">01</span><div><p class="eyebrow">TEST SESSION</p><h2 id="session-title">Run a draw</h2></div></div>
+        <fieldset id="group-field">
+          <legend>Test group</legend>
+          <div class="groups">
+            <label class="choice"><input type="radio" name="group" value="A" checked><span><b>Group A</b><small>Talk only</small></span></label>
+            <label class="choice"><input type="radio" name="group" value="B"><span><b>Group B</b><small>Pad + app</small></span></label>
+          </div>
+        </fieldset>
+        <div class="timer-panel">
+          <div class="timer-top"><span id="phase" class="phase">Ready</span><span>60 s target</span></div>
+          <div id="timer" class="timer" role="timer" aria-label="Elapsed time">00:00</div>
+          <div class="track" aria-hidden="true"><div id="time-fill"></div></div>
+        </div>
+        <div class="session-count"><span>Observed squeezes</span><strong id="count">0</strong></div>
+        <p id="session-help" class="help">Choose a group and start. Use a no-needle simulation only.</p>
+        <div class="actions">
+          <button id="start" class="primary" type="button">Start draw</button>
+          <button id="log" class="primary" type="button" hidden>Log squeeze</button>
+          <button id="undo" class="secondary" type="button" hidden>Undo last</button>
+          <button id="end" class="secondary" type="button" hidden>End draw</button>
+        </div>
+        <fieldset id="review" hidden>
+          <legend>Comfort survey</legend>
+          <p class="help">How comfortable was the simulation? Optional, 1 = very uncomfortable, 5 = very comfortable.</p>
+          <div class="scores">
+            <label><input type="radio" name="comfort" value="1">1</label>
+            <label><input type="radio" name="comfort" value="2">2</label>
+            <label><input type="radio" name="comfort" value="3">3</label>
+            <label><input type="radio" name="comfort" value="4">4</label>
+            <label><input type="radio" name="comfort" value="5">5</label>
+          </div>
+          <div class="actions"><button id="save" class="primary" type="button">Save anonymous draw</button><button id="discard" class="secondary" type="button">Discard</button></div>
+        </fieldset>
+        <fieldset class="feedback">
+          <legend>Optional feedback on squeeze log</legend>
+          <label><input id="sound" type="checkbox"> Sound</label>
+          <label><input id="buzz" type="checkbox"> Buzz</label>
+          <p id="feedback-help" class="help">Uses this phone when supported. Keep volume low.</p>
+        </fieldset>
+      </section>
+      <section class="card results-card" aria-labelledby="results-title">
+        <div class="card-heading"><span class="step">02</span><div><p class="eyebrow">ANONYMOUS RESULTS</p><h2 id="results-title">Group summary</h2></div></div>
+        <div class="stats"><div><span>Saved tests</span><strong id="total-tests">0</strong></div><div><span>Squeezes</span><strong id="total-squeezes">0</strong></div></div>
+        <p id="empty" class="empty">No saved tests yet. Save a simulated draw to populate the charts.</p>
+        <figure>
+          <figcaption><h3>Squeezes by group</h3><p>Total observed events · counts</p></figcaption>
+          <div id="squeeze-chart" class="chart"></div>
+        </figure>
+        <figure>
+          <figcaption><h3>Comfort score</h3><p>Mean of optional ratings · 1 to 5, higher is more comfortable</p></figcaption>
+          <div id="comfort-chart" class="chart"></div>
+        </figure>
+        <div class="table-wrap">
+          <table><caption>Group counts and survey responses</caption><thead><tr><th scope="col">Group</th><th scope="col">Tests</th><th scope="col">Squeezes</th><th scope="col">Ratings</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
+        <div class="transfer">
+          <h3>Combine phone summaries</h3>
+          <p class="help">Each phone keeps its own data. Export a summary and import it on one phone to combine groups. Reimporting the same phone replaces its earlier summary.</p>
+          <div class="actions">
+            <button id="export" class="secondary" type="button">Export summary</button>
+            <label class="file-label">Import summary<input id="import" type="file" accept=".json,application/json"></label>
+          </div>
+        </div>
+      </section>
+    </div>
+    <aside class="boundary"><strong>School simulation only.</strong> No needles, names, patient details, or clinical data. This is not a medical device and does not diagnose, guide treatment, or establish improved results.</aside>
+  </main>
+  <footer>FistFree · HOSA Medical Innovation · Classroom prototype</footer>
+</body>
+</html>
