@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102d37">
+  <meta name="theme-color" content="#0a2822">
   <title>FistFree | Classroom test</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preload" href="./fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
 </head>
@@ -17,8 +18,14 @@
     <div class="top-inner">
       <div class="brand">
         <svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true">
-          <rect width="48" height="48" rx="14" fill="#71e0c5"/>
-          <path d="M14 29V18a2 2 0 0 1 4 0v6-11a2 2 0 0 1 4 0v11-13a2 2 0 0 1 4 0v13-10a2 2 0 0 1 4 0v12l3-4a2.3 2.3 0 0 1 4 2l-5 11c-2 4-5 6-10 6-5 0-8-4-10-8Z" fill="#102d37"/>
+          <defs>
+            <linearGradient id="brand-grad" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#9af5da"/>
+              <stop offset="1" stop-color="#27c39b"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="15" fill="url(#brand-grad)"/>
+          <path d="M14 29V18a2 2 0 0 1 4 0v6-11a2 2 0 0 1 4 0v11-13a2 2 0 0 1 4 0v13-10a2 2 0 0 1 4 0v12l3-4a2.3 2.3 0 0 1 4 2l-5 11c-2 4-5 6-10 6-5 0-8-4-10-8Z" fill="#0a2822"/>
         </svg>
         <div><strong>FistFree</strong><span>HOSA · Classroom prototype</span></div>
       </div>
@@ -27,9 +34,26 @@
   </header>
   <main id="main">
     <section class="intro">
-      <p class="eyebrow">HOSA MEDICAL INNOVATION · SCHOOL PROTOTYPE</p>
-      <h1>Classroom test console</h1>
-      <p>Run a simulated 60-second draw, record observed squeezes, and review anonymous group results.</p>
+      <div class="intro-copy">
+        <p class="eyebrow">HOSA MEDICAL INNOVATION · SCHOOL PROTOTYPE</p>
+        <h1>Classroom test <span class="hl">console</span></h1>
+        <p class="lede">Run a simulated 60-second draw, record observed squeezes, and review anonymous group results.</p>
+        <ul class="hero-chips" aria-label="App highlights">
+          <li>60-second draw</li>
+          <li>Group A / B</li>
+          <li>Works offline</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="pad-visual">
+          <span class="pad-ring r1"></span>
+          <span class="pad-ring r2"></span>
+          <svg class="pad-hand" viewBox="0 0 48 48"><path d="M14 29V18a2 2 0 0 1 4 0v6-11a2 2 0 0 1 4 0v11-13a2 2 0 0 1 4 0v13-10a2 2 0 0 1 4 0v12l3-4a2.3 2.3 0 0 1 4 2l-5 11c-2 4-5 6-10 6-5 0-8-4-10-8Z" fill="currentColor"/></svg>
+          <span class="pad-led"></span>
+        </div>
+        <div class="float-card float-log"><span class="pulse-dot"></span><span class="float-label">Squeeze logged</span><b>00:12</b></div>
+        <div class="float-card float-ok"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="float-label">Comfort</span><b>4 / 5</b></div>
+      </div>
     </section>
     <section class="brief" aria-labelledby="brief-title">
       <div class="brief-head">
@@ -37,10 +61,10 @@
         <span class="brief-tag">Not a medical device</span>
       </div>
       <div class="brief-grid">
-        <div><h3>Problem</h3><p>A tight or pumping fist can raise the potassium level in a blood sample. Guidelines advise keeping the hand open.</p></div>
-        <div><h3>Idea</h3><p>A soft palm pad senses pressure and reminds the student to relax. The app times a practice draw and records each observed squeeze.</p></div>
-        <div><h3>Works today</h3><p>Manual tap counting, optional Bluetooth pad input after flashing the included BLE firmware, a 60-second timer, Group A/B summaries, one comfort score, offline use, summary export/import, and a care-team note.</p></div>
-        <div><h3>Limits</h3><p>School simulation only. It does not measure potassium, prevent false results, or decide if a test should be repeated. Clinical benefit and novelty are not proven.</p></div>
+        <div class="brief-card tone-coral"><span class="brief-num">01</span><h3>Problem</h3><p>A tight or pumping fist can raise the potassium level in a blood sample. Guidelines advise keeping the hand open.</p></div>
+        <div class="brief-card tone-teal"><span class="brief-num">02</span><h3>Idea</h3><p>A soft palm pad senses pressure and reminds the student to relax. The app times a practice draw and records each observed squeeze.</p></div>
+        <div class="brief-card tone-sky"><span class="brief-num">03</span><h3>Works today</h3><p>Manual tap counting, optional Bluetooth pad input after flashing the included BLE firmware, a 60-second timer, Group A/B summaries, one comfort score, offline use, summary export/import, and a care-team note.</p></div>
+        <div class="brief-card tone-amber"><span class="brief-num">04</span><h3>Limits</h3><p>School simulation only. It does not measure potassium, prevent false results, or decide if a test should be repeated. Clinical benefit and novelty are not proven.</p></div>
       </div>
       <p class="sources"><b>Sources:</b> <a href="https://doi.org/10.1515/cclm-2018-0602" target="_blank" rel="noopener">EFLM-COLABIOCLI venous sampling guideline</a> · <a href="https://www.bcrenal.ca/health-info/managing-my-care/important-info-when-getting-a-blood-test" target="_blank" rel="noopener">BC Renal patient guide</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/27444804/" target="_blank" rel="noopener">PubMed study on repeated fist clenching</a></p>
     </section>
@@ -51,8 +75,8 @@
         <fieldset id="group-field">
           <legend>Test group</legend>
           <div class="groups">
-            <label class="choice"><input type="radio" name="group" value="A" checked><span><b>Group A</b><small>Talk only</small></span></label>
-            <label class="choice"><input type="radio" name="group" value="B"><span><b>Group B</b><small>Pad + app</small></span></label>
+            <label class="choice"><input type="radio" name="group" value="A" checked><span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 12.5z"/></svg></span><span class="choice-text"><b>Group A</b><small>Talk only</small></span></label>
+            <label class="choice"><input type="radio" name="group" value="B"><span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/></svg></span><span class="choice-text"><b>Group B</b><small>Pad + app</small></span></label>
           </div>
         </fieldset>
         <div class="pad-box" role="group" aria-labelledby="pad-title">
@@ -114,7 +138,7 @@
         <div class="table-wrap">
           <table><caption>Group counts and survey responses</caption><thead><tr><th scope="col">Group</th><th scope="col">Tests</th><th scope="col">Squeezes</th><th scope="col">Ratings</th></tr></thead><tbody id="rows"></tbody></table>
         </div>
-        <div class="transfer">
+        <div class="transfer transfer-combine">
           <h3>Combine phone summaries</h3>
           <p class="help">Each phone keeps its own data. Export a summary and import it on one phone to combine groups. Reimporting the same phone replaces its earlier summary.</p>
           <div class="actions">
@@ -122,7 +146,7 @@
             <label class="file-label">Import summary<input id="import" type="file" accept=".json,application/json"></label>
           </div>
         </div>
-        <div id="note-panel" class="transfer" hidden>
+        <div id="note-panel" class="transfer transfer-note" hidden>
           <h3>Care-team note</h3>
           <p class="help">A short record of the last saved simulated draw on this phone. It is not a diagnosis or advice.</p>
           <p id="note-text" class="note-text"></p>
