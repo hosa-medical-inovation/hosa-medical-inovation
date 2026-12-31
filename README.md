@@ -35,7 +35,7 @@ Use Node.js 20 or newer. No packages need to be installed.
 npm start
 ```
 
-Open the local address printed in the terminal. The app lives in `app/` and uses plain HTML, CSS, and JavaScript. The local server is for a computer. For phones, serve the contents of `app/` from an HTTPS static host. GitHub Pages does this automatically.
+Open the local address printed in the terminal. The app lives in `app/` and uses plain HTML, CSS, and JavaScript. The local server is for a computer. For phones, serve the contents of `app/` from an HTTPS static host. GitHub Pages does this automatically. The app bundles an open-license heading font (Bricolage Grotesque, SIL Open Font License, file in `app/fonts/`) and caches it for offline use. Body text uses the device's system font.
 
 ```sh
 npm run check
