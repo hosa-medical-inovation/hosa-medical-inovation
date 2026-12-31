@@ -1,7 +1,9 @@
 import {
   SESSION_MS, GROUPS, newSession, logSqueeze, finishSession, summarize,
-  emptyGroups, mergeGroups, comfortAverage, readStore, cleanSnapshot
+  emptyGroups, mergeGroups, comfortAverage, readStore, cleanSnapshot, careTeamNote,
+  isCrossSourceDuplicate
 } from './model.mjs';
+import { createPadReceiver } from './pad.mjs';
 
 const $ = id => document.getElementById(id);
 const KEY = 'fistfree-classroom-v1';
@@ -13,6 +15,9 @@ let interval = null;
 let mode = 'ready';
 let audioContext;
 let offlineReady = false;
+let pad = null;
+let lastNote = '';
+let lastLog = null;
 
 function notice(message, error = false) {
   $('notice').textContent = message;
@@ -54,6 +59,44 @@ try {
 function text(id, value) {
   const el = $(id);
   if (el.textContent !== String(value)) el.textContent = value;
+}
+
+function renderPad() {
+  const state = pad.state;
+  const badge = $('pad-badge');
+  badge.classList.toggle('connected', state === 'connected');
+  text('pad-badge', state === 'connected' ? 'Connected' : state === 'connecting' ? 'Connecting' : state === 'unsupported' ? 'Unavailable' : 'Not connected');
+  const connect = $('pad-connect');
+  const disconnect = $('pad-disconnect');
+  if (state === 'unsupported') {
+    text('pad-status', 'Pad input is not available in this browser. Manual taps still work.');
+    connect.hidden = true;
+    connect.disabled = false;
+    text('pad-connect', 'Connect pad');
+    disconnect.hidden = true;
+    text('pad-help', 'Pad input needs Web Bluetooth: Chrome or Edge on Android or a computer. Manual taps still work on any browser.');
+  } else if (state === 'connecting') {
+    text('pad-status', 'Looking for a FistFree pad...');
+    connect.hidden = false;
+    connect.disabled = true;
+    text('pad-connect', 'Connecting...');
+    disconnect.hidden = true;
+    text('pad-help', 'Turn on the pad, wait for its green light, then choose FistFree Pad in the browser list.');
+  } else if (state === 'connected') {
+    text('pad-status', 'Connected to ' + (pad.deviceName || 'FistFree Pad') + '. Pad squeezes log automatically in Group B.');
+    connect.hidden = true;
+    connect.disabled = false;
+    text('pad-connect', 'Connect pad');
+    disconnect.hidden = false;
+    text('pad-help', 'The pad logs one squeeze each time its light turns red. Use Log squeeze only if the pad misses one.');
+  } else {
+    text('pad-status', 'Pad not connected. You can still tap Log squeeze.');
+    connect.hidden = false;
+    connect.disabled = false;
+    text('pad-connect', 'Connect pad');
+    disconnect.hidden = true;
+    text('pad-help', 'Turn on the pad, wait for its green light, then press Connect pad. Manual taps still work.');
+  }
 }
 
 function chart(container, values, max, format) {
@@ -129,14 +172,29 @@ function renderSession() {
   $('import').disabled = !store || mode !== 'ready';
   text('phase', running ? 'In progress' : review ? 'Review' : 'Ready');
   text('count', session?.squeezes.length ?? 0);
-  text('session-help', running
-    ? 'Tap once for each observed squeeze. The draw ends at 60 seconds or when you tap End draw.'
-    : review ? 'Draw ended. Add an optional comfort rating, then save or discard.'
-    : 'Choose a group and start. Use a no-needle simulation only.');
+  const padConnected = pad?.state === 'connected';
+  const help = !running ? (review
+    ? 'Draw ended. Add an optional comfort rating, then save or discard.'
+    : 'Choose a group and start. Use a no-needle simulation only.') : session?.group === 'A' && padConnected
+    ? 'Group A is talk only. Pad squeezes are ignored during this draw. The draw ends at 60 seconds or when you tap End draw.'
+    : session?.group === 'B' && padConnected
+      ? 'Pad connected. Each squeeze logs when the pad light turns red. Use Log squeeze only if the pad misses one. The draw ends at 60 seconds or when you tap End draw.'
+      : 'Tap once for each observed squeeze, or connect the pad in Group B. The draw ends at 60 seconds or when you tap End draw.';
+  text('session-help', help);
 }
 
 function elapsed() {
   return Math.max(0, Math.floor(performance.now() - started));
+}
+
+function logObserved(ms, source) {
+  if (lastLog && lastLog.session === session && isCrossSourceDuplicate(lastLog, source, ms)) {
+    notice('That squeeze is already logged. Only log again for a new squeeze.', true);
+    return false;
+  }
+  session = logSqueeze(session, ms);
+  lastLog = { session, source, elapsedMs: ms };
+  return true;
 }
 
 function endDraw() {
@@ -168,6 +226,7 @@ $('start').addEventListener('click', () => {
     return;
   }
   notice('');
+  lastLog = null;
   mode = 'running';
   started = performance.now();
   updateClock(0);
@@ -200,7 +259,8 @@ $('log').addEventListener('click', () => {
   const ms = elapsed();
   if (ms >= SESSION_MS) { endDraw(); return; }
   try {
-    session = logSqueeze(session, ms);
+    if (!logObserved(ms, 'manual')) return;
+    notice('');
     renderSession();
     feedback();
   } catch (error) { notice(error.message, true); }
@@ -209,18 +269,70 @@ $('log').addEventListener('click', () => {
 $('undo').addEventListener('click', () => {
   if (mode !== 'running' || !session.squeezes.length) return;
   session = { ...session, squeezes: session.squeezes.slice(0, -1) };
+  lastLog = null;
   renderSession();
 });
 $('end').addEventListener('click', endDraw);
 document.addEventListener('visibilitychange', tick);
 
+function handlePadSqueeze() {
+  if (mode !== 'running' || !session) {
+    notice('Pad squeeze received, but no draw is running. Start a draw first.', true);
+    return;
+  }
+  if (session.group !== 'B') {
+    notice('Pad squeeze ignored in Group A (talk only). Select Group B for pad input.', true);
+    return;
+  }
+  const ms = elapsed();
+  if (ms >= SESSION_MS) { endDraw(); return; }
+  try {
+    if (!logObserved(ms, 'pad')) return;
+    renderSession();
+    notice('Pad logged a squeeze.');
+  } catch (error) { notice(error.message, true); }
+}
+
+$('pad-connect').addEventListener('click', () => {
+  notice('');
+  pad.connect();
+});
+$('pad-disconnect').addEventListener('click', () => { pad.disconnect(); });
+
 function returnToReady() {
   session = null;
+  lastLog = null;
   mode = 'ready';
   updateClock(0);
   renderSession();
   renderResults();
   $('start').focus();
+}
+
+function renderNote() {
+  $('note-panel').hidden = !lastNote;
+  text('note-text', lastNote);
+  $('copy-note').disabled = !lastNote;
+}
+
+async function copyNote() {
+  if (!lastNote) return;
+  try {
+    await navigator.clipboard.writeText(lastNote);
+    notice('Care-team note copied.');
+    return;
+  } catch { /* try the selection fallback below */ }
+  const area = document.createElement('textarea');
+  area.value = lastNote;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.append(area);
+  area.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch { copied = false; }
+  area.remove();
+  notice(copied ? 'Care-team note copied.' : 'Could not copy. Select the note text and copy it manually.', !copied);
 }
 
 $('save').addEventListener('click', () => {
@@ -229,10 +341,13 @@ $('save').addEventListener('click', () => {
   try {
     const record = finishSession(session, endedAt, selected ? Number(selected.value) : null);
     if (!persist({ ...store, records: [...store.records, record] })) return;
+    lastNote = careTeamNote(record);
     returnToReady();
-    notice('Anonymous draw saved on this phone.');
+    renderNote();
+    notice('Anonymous draw saved on this phone. A care-team note is ready below.');
   } catch (error) { notice(error.message, true); }
 });
+$('copy-note').addEventListener('click', copyNote);
 $('discard').addEventListener('click', () => {
   if (mode !== 'review') return;
   returnToReady();
@@ -303,5 +418,14 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     connectionStatus();
   }).catch(() => { connectionStatus(); });
 }
+
+pad = createPadReceiver({
+  bluetooth: navigator.bluetooth,
+  onStatus() { renderPad(); renderSession(); },
+  onSqueeze() { handlePadSqueeze(); },
+  onNotice(message) { notice(message); }
+});
+renderPad();
 renderSession();
 renderResults();
+renderNote();
